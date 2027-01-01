@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — SAMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Student Dashboard</h1>
+    <p class="page-subtitle">View your attendance percentages, dated history, and submit or track review requests.</p>
+  </div>
+</div>
+
+<div class="stats-grid" id="student-stats"></div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">My Enrolled Courses</h2>
+      <p class="card-subtitle">Courses with attendance below 75% are highlighted for attention. Formula: (Present + Late) / (Total &minus; Excused).</p>
+    </div>
+  </div>
+  <div id="student-courses-grid" class="course-grid"></div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">AI Recovery Advisor</h2>
+      <p class="card-subtitle">Exact consecutive classes needed to reach or stay above the 75% attendance threshold.</p>
+    </div>
+    <span class="agent-mode-badge mode-fallback">Read-Only Advisor</span>
+  </div>
+  <div id="student-advisor-summary" class="risk-summary-banner">Calculating recovery plans...</div>
+  <div id="student-advisor-grid" class="advisor-grid"></div>
+  <div class="advisor-quick-actions">
+    <button type="button" class="agent-chip" data-advisor-ask="How many classes do I need to reach 75%?">Ask: Recovery Plan</button>
+    <button type="button" class="agent-chip" data-advisor-ask="Show my attendance summary">Ask: Full Summary</button>
+    <button type="button" class="agent-chip" data-advisor-ask="What is the status of my review requests?">Ask: My Review Status</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Attendance History</h2>
+      <p class="card-subtitle">Spot a mistake? Click Request Review on any record to send an explanation to the Admin.</p>
+    </div>
+    <div class="toolbar">
+      <select id="student-course-filter" class="select">
+        <option value="">All Enrolled Courses</option>
+      </select>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Course</th>
+          <th>Status</th>
+          <th>Marked By</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="student-history-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">My Review Requests</h2>
+      <p class="card-subtitle">Track pending requests and view Admin responses.</p>
+    </div>
+  </div>
+  <div id="student-reviews-list" class="review-list"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/student.js"></script>
+{% endblock %}

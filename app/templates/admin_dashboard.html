@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SAMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="page-subtitle">Manage users, courses, enrollments, attendance records, and student review requests.</p>
+  </div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Admin sections">
+  <button type="button" class="tab-btn active" data-tab="overview" role="tab">Overview</button>
+  <button type="button" class="tab-btn" data-tab="users" role="tab">Users</button>
+  <button type="button" class="tab-btn" data-tab="courses" role="tab">Courses &amp; Enrollments</button>
+  <button type="button" class="tab-btn" data-tab="attendance" role="tab">Attendance</button>
+  <button type="button" class="tab-btn" data-tab="reviews" role="tab">
+    Review Requests
+    <span id="nav-pending-count" class="pill-count hidden">0</span>
+  </button>
+</div>
+
+<!-- Overview Tab -->
+<section id="tab-overview" class="tab-panel active">
+  <div class="stats-grid" id="overview-stats"></div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">At-Risk Alerts</h2>
+        <p class="card-subtitle">Students below 75% attendance or with 3+ consecutive absences (exact recovery math).</p>
+      </div>
+      <span class="agent-mode-badge mode-fallback">AI Analytics</span>
+    </div>
+    <div id="admin-at-risk-summary" class="risk-summary-banner">Loading risk analysis...</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Course</th>
+            <th>Current Rate</th>
+            <th>Consecutive Absences</th>
+            <th>Risk Reasons</th>
+            <th>Classes Needed (75%)</th>
+          </tr>
+        </thead>
+        <tbody id="admin-at-risk-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Course Attendance Overview</h2>
+        <p class="card-subtitle">Rate formula: (Present + Late) / (Total &minus; Excused). Courses below 75% are highlighted.</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="goto-reviews-btn">Open Review Requests</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Instructor</th>
+            <th>Enrolled</th>
+            <th>P / A / L / E</th>
+            <th>Attendance Rate</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="overview-courses-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Users Tab -->
+<section id="tab-users" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Users</h2>
+        <p class="card-subtitle">Create, edit, or remove admin, staff, and student accounts.</p>
+      </div>
+      <div class="toolbar">
+        <input id="users-search" type="search" class="input" placeholder="Search name or email..." />
+        <select id="users-role-filter" class="select">
+          <option value="">All Roles</option>
+          <option value="admin">Admin</option>
+          <option value="staff">Staff</option>
+          <option value="student">Student</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="add-user-btn">+ Add User</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Courses & Enrollments Tab -->
+<section id="tab-courses" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Courses</h2>
+        <p class="card-subtitle">Assign each course to a staff instructor.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="add-course-btn">+ Add Course</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Instructor</th>
+            <th>Students</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="courses-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Student Enrollments</h2>
+        <p class="card-subtitle">Enroll or unenroll students from courses.</p>
+      </div>
+      <div class="toolbar">
+        <select id="enroll-course-filter" class="select">
+          <option value="">All Courses</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="add-enrollment-btn">+ Enroll Student</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Student</th>
+            <th>Email</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="enrollments-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Attendance Tab -->
+<section id="tab-attendance" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Attendance Records</h2>
+        <p class="card-subtitle">Filter by course, student, or date and edit any attendance status.</p>
+      </div>
+      <div class="toolbar">
+        <select id="att-course-filter" class="select">
+          <option value="">All Courses</option>
+        </select>
+        <select id="att-student-filter" class="select">
+          <option value="">All Students</option>
+        </select>
+        <input id="att-date-filter" type="date" class="input" />
+        <button type="button" class="btn btn-secondary btn-sm" id="att-clear-btn">Clear</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Course</th>
+            <th>Student</th>
+            <th>Status</th>
+            <th>Marked By</th>
+            <th>Review</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Review Requests Tab -->
+<section id="tab-reviews" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Review Requests</h2>
+        <p class="card-subtitle">Approve requests to automatically update the linked attendance record, or reject with a note.</p>
+      </div>
+      <div class="chip-group" id="review-status-filters">
+        <button type="button" class="chip active" data-status="">All</button>
+        <button type="button" class="chip" data-status="pending">Pending</button>
+        <button type="button" class="chip" data-status="approved">Approved</button>
+        <button type="button" class="chip" data-status="rejected">Rejected</button>
+      </div>
+    </div>
+    <div id="admin-reviews-list" class="review-list"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin.js"></script>
+{% endblock %}

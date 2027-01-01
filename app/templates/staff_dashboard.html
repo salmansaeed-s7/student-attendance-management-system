@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard — SAMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Staff Dashboard</h1>
+    <p class="page-subtitle">Take and update attendance for your assigned courses and review attendance summaries.</p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">My Assigned Courses</h2>
+      <p class="card-subtitle">Select a course to mark attendance or view student percentages.</p>
+    </div>
+  </div>
+  <div id="staff-courses-grid" class="course-grid"></div>
+</section>
+
+<section id="staff-workspace" class="card hidden">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title" id="selected-course-heading">Attendance Sheet</h2>
+      <p class="card-subtitle">Toggle each student's status and click Save All Attendance.</p>
+    </div>
+    <div class="toolbar">
+      <label for="staff-date-input" style="font-weight:600; font-size:0.84rem;">Date</label>
+      <input id="staff-date-input" type="date" class="input" />
+      <button type="button" class="btn btn-secondary btn-sm" id="mark-all-present-btn">Mark All Present</button>
+      <button type="button" class="btn btn-primary" id="save-bulk-btn">Save All Attendance</button>
+    </div>
+  </div>
+
+  <div id="staff-roster-error" class="form-error hidden"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Email</th>
+          <th>Current Saved</th>
+          <th>Set Status</th>
+        </tr>
+      </thead>
+      <tbody id="staff-roster-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="staff-summary-card" class="card hidden">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title" id="summary-course-heading">Course Attendance Summary</h2>
+      <p class="card-subtitle">Formula: (Present + Late) / (Total &minus; Excused). Students below 75% are highlighted.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>Late</th>
+          <th>Excused</th>
+          <th>Attendance Rate</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="staff-summary-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">At-Risk Alerts (My Assigned Courses)</h2>
+      <p class="card-subtitle">Students below 75% attendance or with 3+ consecutive absences in your courses.</p>
+    </div>
+    <span class="agent-mode-badge mode-fallback">AI Analytics</span>
+  </div>
+  <div id="staff-at-risk-summary" class="risk-summary-banner">Loading risk analysis...</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Current Rate</th>
+          <th>Consecutive Absences</th>
+          <th>Risk Reasons</th>
+          <th>Classes Needed (75%)</th>
+        </tr>
+      </thead>
+      <tbody id="staff-at-risk-body"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/staff.js"></script>
+{% endblock %}
